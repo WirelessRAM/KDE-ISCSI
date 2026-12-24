@@ -34,6 +34,11 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir "$BUILD_DIR" --output-on-failure -j"$
 echo "== KCM offscreen load (fails on any QML warning or error)"
 # kcmshell6 has no "load and exit" mode: run it briefly, then inspect its output.
 log=$(mktemp)
+# A throwaway settings folder, so the check never changes the user's own settings
+# (the page saves its "Storage Servers" list in ~/.config/kcm_iscsirc).
+XDG_CONFIG_HOME=$(mktemp -d)
+trap 'rm -rf "$XDG_CONFIG_HOME"' EXIT
+export XDG_CONFIG_HOME
 # QT_FORCE_STDERR_LOGGING: without a terminal, Qt logs to journald instead of stderr.
 # The offscreen platform always prints a harmless propagateSizeHints() notice; drop it.
 QT_PLUGIN_PATH="$PWD/$BUILD_DIR/bin" QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \

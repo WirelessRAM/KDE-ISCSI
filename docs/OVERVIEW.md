@@ -31,8 +31,8 @@ and behaves like every other System Settings page.
 
 **Safety built into the page:**
 - **Disconnecting a disk that is in use stops and asks first,** in a "Disk in Use" dialog that says where it is mounted. Cancel is the default. **Disconnect Anyway** first unmounts it through Solid, the same as Eject in Dolphin, so pending changes are saved, then disconnects even if that didn't work and says so. If Solid can't see the computer's volumes at all, the page can't tell, so it refuses too.
-- **Open in Dolphin** (a button on each disk, when Dolphin is installed) opens the disk's files. If it isn't mounted yet, it is mounted first through Solid, exactly as clicking it in Dolphin's Devices panel would (usually at `/run/media/<user>/<label>`). Locked encrypted disks must be unlocked in Dolphin.
-- **Remembered servers** are kept in the user's own settings file (`~/.config/kcm_iscsirc`), not in the system, so remembering or removing one needs no password and changes nothing else. A server is remembered once it has answered a look-up. Demo mode keeps them in memory only.
+- **Open in Dolphin** (a button on each disk, when Dolphin is installed) opens the disk's files. If it isn't mounted yet, it is mounted first through Solid, exactly as clicking it in Dolphin's Devices panel would (usually at `/run/media/<user>/<label>`). Locked encrypted disks must be unlocked in Dolphin. **Open in Filelight** (when Filelight is installed) works the same way and shows what is using the disk's space.
+- **Remembered servers** are kept in the user's own settings file (`~/.config/kcm_iscsirc`), not in the system, so remembering or removing one needs no password and changes nothing else. A server is remembered once it has answered a look-up. The very first time the page opens, the list starts with the servers of targets that are already connected, so it isn't empty until the next look-up; after that a removed server stays removed. Demo mode keeps them in memory only.
 - **A small line at the bottom of the page** says it is an AI-generated prototype.
 
 ### 2. The client library (`src/lib/`)

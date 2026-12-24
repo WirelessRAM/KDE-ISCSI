@@ -98,6 +98,13 @@ KCM.SimpleKCM {
                         onClicked: kcm.openInDolphin(disk.modelData.device)
                     }
                     QQC2.Button {
+                        visible: kcm.filelightAvailable
+                        enabled: !kcm.busy
+                        icon.name: "filelight"
+                        text: i18nc("@action:button", "Open in Filelight")
+                        onClicked: kcm.openInFilelight(disk.modelData.device)
+                    }
+                    QQC2.Button {
                         visible: kcm.partitionManagerAvailable
                         icon.name: "partitionmanager"
                         text: i18nc("@action:button", "Open in Partition Manager")

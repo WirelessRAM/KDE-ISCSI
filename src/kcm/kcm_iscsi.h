@@ -34,6 +34,7 @@ class KCMIscsi : public KQuickConfigModule
     Q_PROPERTY(bool demoMode READ demoMode CONSTANT)
     Q_PROPERTY(bool partitionManagerAvailable READ partitionManagerAvailable CONSTANT)
     Q_PROPERTY(bool dolphinAvailable READ dolphinAvailable CONSTANT)
+    Q_PROPERTY(bool filelightAvailable READ filelightAvailable CONSTANT)
     Q_PROPERTY(QString initiatorName READ initiatorName NOTIFY initiatorNameChanged)
     Q_PROPERTY(QStringList servers READ servers NOTIFY serversChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY messagesChanged)
@@ -49,6 +50,7 @@ public:
     bool demoMode() const;
     bool partitionManagerAvailable() const;
     bool dolphinAvailable() const;
+    bool filelightAvailable() const;
     QString initiatorName() const;
     /// Servers looked up before (Windows: "Target Portals"), as "address" or "address:port".
     QStringList servers() const;
@@ -79,6 +81,8 @@ public:
     Q_INVOKABLE void openInPartitionManager(const QString &devicePath);
     /// Open the disk's file system in Dolphin, mounting it first if needed.
     Q_INVOKABLE void openInDolphin(const QString &devicePath);
+    /// Show what uses the disk's space in Filelight, mounting it first if needed.
+    Q_INVOKABLE void openInFilelight(const QString &devicePath);
     Q_INVOKABLE void clearMessages();
     /// Copy this computer's initiator name to the clipboard, for pasting into the server's settings.
     Q_INVOKABLE void copyInitiatorName();
@@ -103,7 +107,9 @@ private:
     void onFinished(KIscsi::IscsiClient::Operation operation, const KIscsi::NodeRef &node);
     void onFailed(KIscsi::IscsiClient::Operation operation, KIscsi::IscsiClient::Failure failure, int exitCode, const QString &details);
     bool isConnected(const KIscsi::NodeRef &node) const;
-    void launchDolphin(const QString &folder);
+    void openDisk(const QString &devicePath, const QString &program);
+    void launchApp(const QString &folder);
+    static QString serverText(const QString &host, int port);
     void rememberServer(const QString &host, int port);
     void saveServers();
 
@@ -115,6 +121,7 @@ private:
 
     QString m_initiatorName; ///< Empty until read, or if it can't be.
     QStringList m_servers;
+    QString m_openWith; ///< "dolphin" or "filelight": the app Open in … starts once the disk is mounted.
     QString m_busyText; ///< Empty when idle.
     QString m_errorText;
     QString m_infoText;

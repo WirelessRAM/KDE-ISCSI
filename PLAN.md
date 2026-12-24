@@ -353,7 +353,7 @@ Decided by the user after reading the `iscsiadm` documentation (section 1a).
 - **Upstream:** personal repo on KDE Invent → KDE incubator (needs a sponsor) → release.
 
 ### KDE integration ideas (brainstorm, 2026-12-23)
-Things to make the page feel at home in Plasma. The user chose 1–3 to build first; **1–3 are done** (0.5.prototype): the initiator name with Copy (a password-free helper read), "Storage Servers" kept in `~/.config/kcm_iscsirc`, and a Details sub-page. All three are covered by `flowtest`; still to check on a real server (docs/TESTING.md steps 15–17).
+Things to make the page feel at home in Plasma. The user chose 1–3 to build first; **1–3 are done** (0.5.prototype): the initiator name with Copy (a password-free helper read), "Storage Servers" kept in `~/.config/kcm_iscsirc`, and a Details sub-page. All three are covered by `flowtest`; still to check on a real server (docs/TESTING.md steps 15–17). 0.6.prototype: the server list starts with the servers of already-connected targets on first run (it was invisible to anyone already connected), and **Open in Filelight** joins Open in Dolphin (user request).
 
 | # | Idea | Notes |
 |---|---|---|

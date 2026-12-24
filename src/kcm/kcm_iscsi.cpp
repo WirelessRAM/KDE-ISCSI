@@ -60,11 +60,11 @@ KCMIscsi::KCMIscsi(QObject *parent, const KPluginMetaData &metaData)
         m_client.disconnectNode(node);
     });
 
-    // "Open in Dolphin": the disk's file systems are mounted (or failed); open the first.
+    // "Open in Dolphin/Filelight": the disk's file systems are mounted (or failed); open the first.
     connect(&m_mounter, &Mounter::finished, this, [this](const QStringList &mountPoints, const QString &firstError) {
         setIdle();
         if (!mountPoints.isEmpty()) {
-            launchDolphin(mountPoints.constFirst());
+            launchApp(mountPoints.constFirst());
         } else if (!firstError.isEmpty()) {
             showError(i18nc("@info %1 is a technical error message", "Could not mount the disk: %1", firstError));
         } else {
@@ -83,11 +83,27 @@ KCMIscsi::KCMIscsi(QObject *parent, const KPluginMetaData &metaData)
 
     // Remembered servers live in the user's own settings file (~/.config/kcm_iscsirc).
     // Demo mode keeps them in memory only, so it changes nothing on the computer.
+    bool firstRun = false;
     if (!demoMode()) {
-        m_servers = KSharedConfig::openConfig(u"kcm_iscsirc"_s)->group(u"Servers"_s).readEntry("Addresses", QStringList());
+        const KConfigGroup group = KSharedConfig::openConfig(u"kcm_iscsirc"_s)->group(u"Servers"_s);
+        m_servers = group.readEntry("Addresses", QStringList());
+        firstRun = !group.hasKey("Addresses");
     }
 
     m_client.start();
+
+    // The first time, start the list with the servers of targets that are already
+    // connected (they are clearly in use), so the list isn't empty until the next
+    // look-up. Only once: a server removed later stays removed.
+    if (firstRun) {
+        for (const SessionInfo &session : m_client.sessions()) {
+            const QString address = serverText(session.node.address, session.node.port);
+            if (!m_servers.contains(address)) {
+                m_servers.append(address);
+            }
+        }
+        saveServers();
+    }
     m_client.readInitiatorName();
     qCDebug(KISCSI_KCM) << "KCM loaded" << (demoMode() ? "(demo mode)" : "");
 }
@@ -145,6 +161,11 @@ QStringList KCMIscsi::servers() const
 bool KCMIscsi::dolphinAvailable() const
 {
     return !demoMode() && !QStandardPaths::findExecutable(u"dolphin"_s).isEmpty();
+}
+
+bool KCMIscsi::filelightAvailable() const
+{
+    return !demoMode() && !QStandardPaths::findExecutable(u"filelight"_s).isEmpty();
 }
 
 QString KCMIscsi::errorText() const
@@ -369,11 +390,16 @@ QVariantMap KCMIscsi::sessionDetails(const QString &targetName, const QString &p
 
 // ---- Remembered servers ------------------------------------------------------------
 
-void KCMIscsi::rememberServer(const QString &host, int port)
+QString KCMIscsi::serverText(const QString &host, int port)
 {
     // Written the way the user would type it: port only if not the default.
     const QString bracketed = host.contains(u':') ? u'[' + host + u']' : host;
-    const QString address = port == 3260 ? host : bracketed + u':' + QString::number(port);
+    return port == 3260 ? host : bracketed + u':' + QString::number(port);
+}
+
+void KCMIscsi::rememberServer(const QString &host, int port)
+{
+    const QString address = serverText(host, port);
     if (!m_servers.contains(address)) {
         m_servers.append(address);
         saveServers();
@@ -462,6 +488,17 @@ void KCMIscsi::openInPartitionManager(const QString &devicePath)
 
 void KCMIscsi::openInDolphin(const QString &devicePath)
 {
+    openDisk(devicePath, u"dolphin"_s);
+}
+
+void KCMIscsi::openInFilelight(const QString &devicePath)
+{
+    openDisk(devicePath, u"filelight"_s);
+}
+
+// Shared by Open in Dolphin and Open in Filelight: both need the disk mounted.
+void KCMIscsi::openDisk(const QString &devicePath, const QString &program)
+{
     if (busy() || !devicePath.startsWith(u"/dev/"_s)) {
         return;
     }
@@ -472,10 +509,11 @@ void KCMIscsi::openInDolphin(const QString &devicePath)
                         "If it is encrypted, unlock it in Dolphin."));
         return;
     }
+    m_openWith = program;
     // Already mounted: just open it.
     for (const SystemState::MountedVolume &fileSystem : fileSystems) {
         if (!fileSystem.mountPoint.isEmpty()) {
-            launchDolphin(fileSystem.mountPoint);
+            launchApp(fileSystem.mountPoint);
             return;
         }
     }
@@ -490,12 +528,17 @@ void KCMIscsi::openInDolphin(const QString &devicePath)
     m_mounter.mount(udis);
 }
 
-void KCMIscsi::launchDolphin(const QString &folder)
+void KCMIscsi::launchApp(const QString &folder)
 {
-    const QString program = QStandardPaths::findExecutable(u"dolphin"_s);
-    if (!program.isEmpty()) {
-        // "--" so a folder name can never be read as an option.
+    const QString program = QStandardPaths::findExecutable(m_openWith);
+    if (program.isEmpty()) {
+        return;
+    }
+    // "--" so a folder name can never be read as an option.
+    if (m_openWith == u"dolphin"_s) {
         QProcess::startDetached(program, {u"--new-window"_s, u"--"_s, folder});
+    } else {
+        QProcess::startDetached(program, {u"--"_s, folder});
     }
 }
 

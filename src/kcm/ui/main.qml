@@ -189,6 +189,16 @@ KCM.SimpleKCM {
                                 onClicked: kcm.openInDolphin(sessionDelegate.devicePaths[diskRow.index])
                             }
                             QQC2.ToolButton {
+                                visible: kcm.filelightAvailable
+                                enabled: !kcm.busy
+                                icon.name: "filelight"
+                                text: i18nc("@action:button", "Open in Filelight")
+                                display: QQC2.AbstractButton.IconOnly
+                                QQC2.ToolTip.text: i18nc("@info:tooltip", "See what is using the space on this disk")
+                                QQC2.ToolTip.visible: hovered
+                                onClicked: kcm.openInFilelight(sessionDelegate.devicePaths[diskRow.index])
+                            }
+                            QQC2.ToolButton {
                                 visible: kcm.partitionManagerAvailable
                                 icon.name: "partitionmanager"
                                 text: i18nc("@action:button", "Open in Partition Manager")
