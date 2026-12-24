@@ -355,6 +355,18 @@ Decided by the user after reading the `iscsiadm` documentation (section 1a).
 ### KDE integration ideas (brainstorm, 2026-12-23)
 Things to make the page feel at home in Plasma. The user chose 1–3 to build first; **1–3 are done** (0.5.prototype): the initiator name with Copy (a password-free helper read), "Storage Servers" kept in `~/.config/kcm_iscsirc`, and a Details sub-page. All three are covered by `flowtest`; still to check on a real server (docs/TESTING.md steps 15–17). 0.6.prototype: the server list starts with the servers of already-connected targets on first run (it was invisible to anyone already connected), and **Open in Filelight** joins Open in Dolphin (user request).
 
+### KDE HIG review (2026-12-24, 0.8.prototype)
+Checked against https://develop.kde.org/hig/ and changed:
+- Disk rows had three icon-only app buttons. The HIG allows at most two inline buttons, and icon-only only with universal icons. Now one **Open** button with text and a menu (Dolphin, Filelight, Partition Manager).
+- Clicking a connected target's row opens its Details page (HIG: push a sub-page when a list item is clicked). The ⓘ button stays (documentinfo is on the HIG's universal-icon list).
+- Remove from list uses `edit-delete-remove` (HIG: red X for removing something that can be added back).
+- Icon-only buttons show their tooltip on keyboard focus too, and every repeated button has a unique screen-reader name ("Disconnect <target>", "Refresh <server>", …).
+- Rows with buttons on the right use alternating background colours.
+- The address placeholder starts with an imperative verb ("Enter storage server address, e.g. …").
+- The dialog title is imperative and echoes the button: "Disconnect Disk in Use?".
+- The Copy button sits right next to the initiator name.
+Not changed: the KCM-specific layout (header field and buttons, footer) has no HIG page; it follows other System Settings pages.
+
 | # | Idea | Notes |
 |---|---|---|
 | 1 | **Show this computer's initiator name, with a Copy button** | Needed to set up access rules on the server; Windows shows it on its Configuration tab. `/etc/iscsi/initiatorname.iscsi` is root-only (0600 on Fedora), so it needs a read-only helper operation that asks no password. |

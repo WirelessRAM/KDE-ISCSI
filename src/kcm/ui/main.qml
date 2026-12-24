@@ -60,7 +60,7 @@ KCM.SimpleKCM {
                 id: portalField
                 Layout.fillWidth: true
                 enabled: !kcm.busy
-                placeholderText: i18nc("@info:placeholder", "Storage server address, e.g. 192.168.1.50 or nas.local")
+                placeholderText: i18nc("@info:placeholder", "Enter storage server address, e.g. 192.168.1.50")
                 Accessible.name: i18nc("@label:textbox", "Storage server address")
                 onAccepted: if (text.trim() !== "") kcm.quickConnect(text)
             }
@@ -124,8 +124,17 @@ KCM.SimpleKCM {
                 required property var devicePaths
 
                 Layout.fillWidth: true
-                hoverEnabled: false
-                down: false
+                Kirigami.StyleHints.useAlternateBackgroundColor: true
+                Accessible.name: i18nc("@action:button %1 target name", "Show details of %1", targetName)
+                // Clicking the row opens its Details page, like other System Settings lists.
+                onClicked: openDetails()
+
+                function openDetails() {
+                    kcm.push("TargetDetails.qml", {
+                        targetName: sessionDelegate.targetName,
+                        portal: sessionDelegate.portal
+                    });
+                }
 
                 contentItem: ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
@@ -141,16 +150,15 @@ KCM.SimpleKCM {
                             icon.name: "documentinfo"
                             text: i18nc("@action:button", "Details")
                             display: QQC2.AbstractButton.IconOnly
+                            Accessible.name: i18nc("@action:button %1 target name", "Show details of %1", sessionDelegate.targetName)
                             QQC2.ToolTip.text: text
-                            QQC2.ToolTip.visible: hovered
-                            onClicked: kcm.push("TargetDetails.qml", {
-                                targetName: sessionDelegate.targetName,
-                                portal: sessionDelegate.portal
-                            })
+                            QQC2.ToolTip.visible: hovered || visualFocus
+                            onClicked: sessionDelegate.openDetails()
                         }
                         QQC2.Button {
                             text: i18nc("@action:button", "Disconnect")
                             icon.name: "network-disconnect"
+                            Accessible.name: i18nc("@action:button %1 target name", "Disconnect %1", sessionDelegate.targetName)
                             enabled: !kcm.busy
                             onClicked: kcm.disconnectSession(sessionDelegate.index)
                         }
@@ -179,33 +187,42 @@ KCM.SimpleKCM {
                                 elide: Text.ElideRight
                             }
                             QQC2.ToolButton {
-                                visible: kcm.dolphinAvailable
+                                id: openButton
+                                readonly property string devicePath: sessionDelegate.devicePaths[diskRow.index]
+                                visible: kcm.dolphinAvailable || kcm.filelightAvailable || kcm.partitionManagerAvailable
                                 enabled: !kcm.busy
-                                icon.name: "system-file-manager"
-                                text: i18nc("@action:button", "Open in Dolphin")
-                                display: QQC2.AbstractButton.IconOnly
-                                QQC2.ToolTip.text: text
-                                QQC2.ToolTip.visible: hovered
-                                onClicked: kcm.openInDolphin(sessionDelegate.devicePaths[diskRow.index])
-                            }
-                            QQC2.ToolButton {
-                                visible: kcm.filelightAvailable
-                                enabled: !kcm.busy
-                                icon.name: "filelight"
-                                text: i18nc("@action:button", "Open in Filelight")
-                                display: QQC2.AbstractButton.IconOnly
-                                QQC2.ToolTip.text: i18nc("@info:tooltip", "See what is using the space on this disk")
-                                QQC2.ToolTip.visible: hovered
-                                onClicked: kcm.openInFilelight(sessionDelegate.devicePaths[diskRow.index])
-                            }
-                            QQC2.ToolButton {
-                                visible: kcm.partitionManagerAvailable
-                                icon.name: "partitionmanager"
-                                text: i18nc("@action:button", "Open in Partition Manager")
-                                display: QQC2.AbstractButton.IconOnly
-                                QQC2.ToolTip.text: text
-                                QQC2.ToolTip.visible: hovered
-                                onClicked: kcm.openInPartitionManager(sessionDelegate.devicePaths[diskRow.index])
+                                icon.name: "document-open"
+                                text: i18nc("@action:button opens a menu of apps", "Open")
+                                Accessible.name: i18nc("@action:button %1 device path", "Open %1", devicePath)
+                                // Makes the style draw the small "opens a menu" arrow.
+                                Accessible.role: Accessible.ButtonMenu
+                                down: pressed || openMenu.visible
+                                onClicked: openMenu.popup(openButton, 0, openButton.height)
+
+                                QQC2.Menu {
+                                    id: openMenu
+                                    QQC2.MenuItem {
+                                        visible: kcm.dolphinAvailable
+                                        height: visible ? implicitHeight : 0
+                                        icon.name: "system-file-manager"
+                                        text: i18nc("@action:inmenu", "Open in Dolphin")
+                                        onTriggered: kcm.openInDolphin(openButton.devicePath)
+                                    }
+                                    QQC2.MenuItem {
+                                        visible: kcm.filelightAvailable
+                                        height: visible ? implicitHeight : 0
+                                        icon.name: "filelight"
+                                        text: i18nc("@action:inmenu shows what uses the disk's space", "Open in Filelight")
+                                        onTriggered: kcm.openInFilelight(openButton.devicePath)
+                                    }
+                                    QQC2.MenuItem {
+                                        visible: kcm.partitionManagerAvailable
+                                        height: visible ? implicitHeight : 0
+                                        icon.name: "partitionmanager"
+                                        text: i18nc("@action:inmenu", "Open in Partition Manager")
+                                        onTriggered: kcm.openInPartitionManager(openButton.devicePath)
+                                    }
+                                }
                             }
                         }
                     }
@@ -240,6 +257,7 @@ KCM.SimpleKCM {
                 required property bool connected
 
                 Layout.fillWidth: true
+                Kirigami.StyleHints.useAlternateBackgroundColor: true
                 hoverEnabled: false
                 down: false
 
@@ -256,6 +274,7 @@ KCM.SimpleKCM {
                         visible: !targetDelegate.connected
                         text: i18nc("@action:button", "Connect")
                         icon.name: "network-connect"
+                        Accessible.name: i18nc("@action:button %1 target name", "Connect to %1", targetDelegate.targetName)
                         enabled: !kcm.busy
                         onClicked: kcm.connectTarget(targetDelegate.index)
                     }
@@ -263,10 +282,11 @@ KCM.SimpleKCM {
                         visible: !targetDelegate.connected
                         icon.name: "edit-delete-remove"
                         text: i18nc("@action:button", "Forget this target")
+                        Accessible.name: i18nc("@action:button %1 target name", "Forget %1", targetDelegate.targetName)
                         display: QQC2.AbstractButton.IconOnly
                         enabled: !kcm.busy
                         QQC2.ToolTip.text: text
-                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.visible: hovered || visualFocus
                         onClicked: kcm.removeTarget(targetDelegate.index)
                     }
                 }
@@ -291,6 +311,7 @@ KCM.SimpleKCM {
                 required property string modelData
 
                 Layout.fillWidth: true
+                Kirigami.StyleHints.useAlternateBackgroundColor: true
                 hoverEnabled: false
                 down: false
 
@@ -303,16 +324,19 @@ KCM.SimpleKCM {
                     QQC2.Button {
                         text: i18nc("@action:button look up this server's targets again", "Refresh")
                         icon.name: "view-refresh"
+                        Accessible.name: i18nc("@action:button %1 server address", "Refresh %1", serverDelegate.modelData)
                         enabled: !kcm.busy
                         onClicked: kcm.refreshServer(serverDelegate.index)
                     }
                     QQC2.ToolButton {
-                        icon.name: "list-remove"
+                        // HIG: a red X (edit-delete-remove) for removing an item that can be added back.
+                        icon.name: "edit-delete-remove"
                         text: i18nc("@action:button", "Remove from list")
+                        Accessible.name: i18nc("@action:button %1 server address", "Remove %1 from list", serverDelegate.modelData)
                         display: QQC2.AbstractButton.IconOnly
                         enabled: !kcm.busy
                         QQC2.ToolTip.text: i18nc("@info:tooltip", "Remove from this list. Nothing on the server or this computer changes.")
-                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.visible: hovered || visualFocus
                         onClicked: kcm.removeServer(serverDelegate.index)
                     }
                 }
@@ -347,7 +371,10 @@ KCM.SimpleKCM {
                 text: i18nc("@label", "This computer's initiator name:")
             }
             QQC2.Label {
+                // Takes only the room it needs (shrinking if the window is narrow),
+                // so the Copy button sits right next to the name.
                 Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
                 text: kcm.initiatorName
                 elide: Text.ElideMiddle
                 font.family: "monospace"
@@ -357,9 +384,13 @@ KCM.SimpleKCM {
                 icon.name: "edit-copy"
                 text: i18nc("@action:button", "Copy")
                 display: QQC2.AbstractButton.IconOnly
+                Accessible.name: i18nc("@action:button", "Copy initiator name")
                 QQC2.ToolTip.text: i18nc("@info:tooltip", "Copy the initiator name")
-                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.visible: hovered || visualFocus
                 onClicked: kcm.copyInitiatorName()
+            }
+            Item {
+                Layout.fillWidth: true
             }
         }
 
@@ -379,7 +410,7 @@ KCM.SimpleKCM {
         id: diskInUseDialog
         property string targetName
         property var mountPoints: []
-        title: i18nc("@title:window", "Disk in Use")
+        title: i18nc("@title:window", "Disconnect Disk in Use?")
         subtitle: i18nc("@info %1 target name, %2 list of folders",
                         "A disk from %1 is in use at:\n%2\n\nThe safest way is to close any open files, eject it in Dolphin or the Disks & Devices widget, and try again.\n\nDisconnect Anyway first tries to unmount it, which saves pending changes. If a program still has files open there, it may lose unsaved changes.",
                         targetName, mountPoints.join("\n"))

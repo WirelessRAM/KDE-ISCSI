@@ -30,7 +30,7 @@ distrobox enter kiscsi-dev -- packaging/fedora/build-rpm.sh
 Then install it on this computer (you will be asked for your password):
 
 ```bash
-sudo dnf install ./build-rpm/RPMS/x86_64/kiscsi-0.1.0-0.7.prototype.fc45.x86_64.rpm
+sudo dnf install ./build-rpm/RPMS/x86_64/kiscsi-0.1.0-0.8.prototype.fc45.x86_64.rpm
 ```
 
 It installs the page, the helper (`/usr/libexec/kf6/kauth/kiscsi_helper`) and its polkit and
@@ -61,8 +61,8 @@ Replace `192.0.2.50` with your server's address, and `kiscsi-test` with your tes
 | 4 | Restart the computer | Nothing new connects. |
 | 5 | Look up the server again, click **Connect** on `kiscsi-test` | Usually no password prompt if within a few minutes of the last one. It moves to "Connected Targets" with its disk. The disk shows in Dolphin. |
 | 6 | Run `sudo iscsiadm -m node -T kiscsi-test -o show \| grep node.startup` (use the full target name) | `node.startup = automatic` |
-| 6b | Click the **Open in Dolphin** button on the disk (format it first in Partition Manager if it is new) | It is mounted (a password prompt may appear) and Dolphin opens it in a new window. If Filelight is installed, **Open in Filelight** shows what is using the disk's space. |
-| 7 | Mount the disk in Dolphin (format it first if it is new), then click **Disconnect** | A "Disk in Use" dialog names where it is mounted. Click **Cancel**: nothing changes. |
+| 6b | Click **Open** on the disk, then **Open in Dolphin** (format it first in Partition Manager if it is new) | It is mounted (a password prompt may appear) and Dolphin opens it in a new window. If Filelight is installed, **Open in Filelight** shows what is using the disk's space. |
+| 7 | Mount the disk in Dolphin (format it first if it is new), then click **Disconnect** | A "Disconnect Disk in Use?" dialog names where it is mounted. Click **Cancel**: nothing changes. |
 | 8 | Eject it in Dolphin, then restart the computer | After the restart, `kiscsi-test` is connected again on its own. |
 | 9 | Click **Disconnect** | It leaves "Connected Targets". Step 6's command now shows `manual`. |
 | 10 | Restart the computer | It stays disconnected. |
@@ -72,7 +72,7 @@ Replace `192.0.2.50` with your server's address, and `kiscsi-test` with your tes
 | 14 | On the throwaway target only: connect, mount it in Dolphin, click **Disconnect**, then **Disconnect Anyway** | It unmounts the disk (a password prompt may appear if it was mounted from `/etc/fstab`), then disconnects with the normal "Disconnected" message. If a program held a file open there, the message says it could not be unmounted first. |
 | 15 | Look at the bottom of the page | "This computer's initiator name" shows, with no password prompt, and matches `sudo cat /etc/iscsi/initiatorname.iscsi`. **Copy** puts it on the clipboard. |
 | 16 | Look at "Storage Servers" | `192.0.2.50` is listed (the first time the page opens, servers of already-connected targets are listed too) (and not `192.0.2.99`, which never answered). **Refresh** looks it up again; **Remove** takes it off the list and nothing else changes (`sudo iscsiadm -m node` is the same). It is still listed after closing and reopening System Settings. |
-| 17 | Connect `kiscsi-test`, click the **Details** (ⓘ) button on it | A sub-page shows the server, "Connected", the session, and the disk with its size and where it is mounted. Mounting or ejecting it in Dolphin updates the page within a few seconds. The back arrow returns to the main page. |
+| 17 | Connect `kiscsi-test`, click its row (or its **Details** ⓘ button) | A sub-page shows the server, "Connected", the session, and the disk with its size and where it is mounted. Mounting or ejecting it in Dolphin updates the page within a few seconds. The back arrow returns to the main page. |
 
 ## 4. If something goes wrong
 

@@ -9,7 +9,7 @@
 Name:           kiscsi
 Version:        0.1.0
 # "prototype" in the release so it is never mistaken for a real release.
-Release:        0.7.prototype%{?dist}
+Release:        0.8.prototype%{?dist}
 Summary:        iSCSI page for Plasma System Settings (AI-generated prototype)
 
 License:        GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
@@ -79,6 +79,9 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/polkit-1/actions/org.kde.kiscsi.helper.policy
 
 %changelog
+* Thu Dec 24 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.8.prototype
+- Follow the KDE Human Interface Guidelines more closely: one "Open" menu per disk,
+  click a connected target to see its details, screen-reader names, tooltips on focus
 * Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.7.prototype
 - Fix Open in Filelight: it opened Filelight without scanning the disk
 * Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.6.prototype
