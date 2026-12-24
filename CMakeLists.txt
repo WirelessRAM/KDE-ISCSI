@@ -27,6 +27,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Core Network Qml Quick)
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     Auth
+    Config
     CoreAddons
     I18n
     KCMUtils

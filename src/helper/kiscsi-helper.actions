@@ -15,6 +15,14 @@ Name=iSCSI
 Icon=network-server-database
 URL=https://invent.kde.org/
 
+[org.kde.kiscsi.helper.readinitiatorname]
+Name=Show this computer's iSCSI name
+Description=Reading this computer's iSCSI initiator name needs no password.
+# Read-only and harmless (Windows shows it to every user): allowed without a password
+# for the person at the computer; refused for remote and inactive sessions.
+Policy=yes
+PolicyInactive=no
+
 [org.kde.kiscsi.helper.manage]
 Name=Manage iSCSI storage connections
 # Description is the sentence shown in the password dialog. Don't use commas in

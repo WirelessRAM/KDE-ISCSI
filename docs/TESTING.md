@@ -30,7 +30,7 @@ distrobox enter kiscsi-dev -- packaging/fedora/build-rpm.sh
 Then install it on this computer (you will be asked for your password):
 
 ```bash
-sudo dnf install ./build-rpm/RPMS/x86_64/kiscsi-0.1.0-0.4.prototype.fc45.x86_64.rpm
+sudo dnf install ./build-rpm/RPMS/x86_64/kiscsi-0.1.0-0.5.prototype.fc45.x86_64.rpm
 ```
 
 It installs the page, the helper (`/usr/libexec/kf6/kauth/kiscsi_helper`) and its polkit and
@@ -70,6 +70,9 @@ Replace `192.0.2.50` with your server's address, and `kiscsi-test` with your tes
 | 12 | Type `192.0.2.99` (no server there), click **Discover Targets** | After up to a minute: "could not be reached". |
 | 13 | Click **Discover Targets** again, then **Cancel** in the password prompt | "The password dialog was closed, so nothing was changed." (Wait at least 5 minutes after the last prompt, or polkit won't ask.) |
 | 14 | On the throwaway target only: connect, mount it in Dolphin, click **Disconnect**, then **Disconnect Anyway** | It unmounts the disk (a password prompt may appear if it was mounted from `/etc/fstab`), then disconnects with the normal "Disconnected" message. If a program held a file open there, the message says it could not be unmounted first. |
+| 15 | Look at the bottom of the page | "This computer's initiator name" shows, with no password prompt, and matches `sudo cat /etc/iscsi/initiatorname.iscsi`. **Copy** puts it on the clipboard. |
+| 16 | Look at "Storage Servers" | `192.0.2.50` is listed (and not `192.0.2.99`, which never answered). **Refresh** looks it up again; **Remove** takes it off the list and nothing else changes (`sudo iscsiadm -m node` is the same). It is still listed after closing and reopening System Settings. |
+| 17 | Connect `kiscsi-test`, click the **Details** (ⓘ) button on it | A sub-page shows the server, "Connected", the session, and the disk with its size and where it is mounted. Mounting or ejecting it in Dolphin updates the page within a few seconds. The back arrow returns to the main page. |
 
 ## 4. If something goes wrong
 

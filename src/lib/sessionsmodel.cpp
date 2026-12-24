@@ -10,9 +10,7 @@
 namespace KIscsi
 {
 
-namespace
-{
-QString stateText(const QString &kernelState)
+QString SessionsModel::stateText(const QString &kernelState)
 {
     if (kernelState == QLatin1String("LOGGED_IN")) {
         return i18nc("@info:status iSCSI session", "Connected");
@@ -27,6 +25,8 @@ QString stateText(const QString &kernelState)
     return i18nc("@info:status iSCSI session", "Unknown state");
 }
 
+namespace
+{
 QString diskText(const LunInfo &lun)
 {
     const QString size = KFormat().formatByteSize(double(lun.sizeBytes));

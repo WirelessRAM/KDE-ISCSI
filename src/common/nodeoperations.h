@@ -102,6 +102,13 @@ QStringList deleteArguments(const NodeRef &node);
  */
 QList<NodeRef> parseDiscoveryOutput(const QByteArray &output);
 
+/**
+ * This computer's iSCSI name (the "initiator name" servers use in their access
+ * rules), read from open-iscsi's file. Empty if the file is missing, unreadable
+ * or holds nothing valid. The file is root-only, so only the helper can call this.
+ */
+QString readInitiatorName(const QString &path = QStringLiteral("/etc/iscsi/initiatorname.iscsi"));
+
 /// @p host is an IP address or a DNS name, as typed by the user.
 Result discover(const QString &host, int port, const QString &iscsiadm);
 Result connectNode(const NodeRef &node, const QString &iscsiadm);

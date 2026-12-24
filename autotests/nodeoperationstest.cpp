@@ -271,6 +271,24 @@ private Q_SLOTS:
         QCOMPARE(NodeOperations::connectNode(node(), m_dir.filePath(u"does-not-exist"_s)).problem, Problem::NotInstalled);
     }
 
+    // ---- Initiator name ---------------------------------------------------------------
+
+    void initiatorNameIsRead()
+    {
+        writeFile(u"initiatorname.iscsi"_s, "## DO NOT EDIT OR REMOVE THIS FILE!\nInitiatorName=iqn.1994-05.com.redhat:abc123\n");
+        QCOMPARE(NodeOperations::readInitiatorName(m_dir.filePath(u"initiatorname.iscsi"_s)), u"iqn.1994-05.com.redhat:abc123"_s);
+    }
+
+    void badInitiatorNameIsNotShown()
+    {
+        // Anything that isn't a valid iSCSI name is dropped, as is a missing file.
+        writeFile(u"initiatorname.iscsi"_s, "InitiatorName=--evil;reboot\n");
+        QVERIFY(NodeOperations::readInitiatorName(m_dir.filePath(u"initiatorname.iscsi"_s)).isEmpty());
+        writeFile(u"initiatorname.iscsi"_s, "# only a comment\n");
+        QVERIFY(NodeOperations::readInitiatorName(m_dir.filePath(u"initiatorname.iscsi"_s)).isEmpty());
+        QVERIFY(NodeOperations::readInitiatorName(m_dir.filePath(u"missing"_s)).isEmpty());
+    }
+
     // ---- The reply sent back to the page --------------------------------------------
 
     void resultTravelsIntact()

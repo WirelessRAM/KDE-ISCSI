@@ -66,6 +66,17 @@ KAuth::ActionReply KIscsiHelper::manage(const QVariantMap &args)
     return reply;
 }
 
+KAuth::ActionReply KIscsiHelper::readinitiatorname(const QVariantMap &args)
+{
+    if (!args.isEmpty()) {
+        return malformed();
+    }
+    // Reads one fixed file and returns one validated value; nothing else.
+    KAuth::ActionReply reply = KAuth::ActionReply::SuccessReply();
+    reply.addData(u"initiatorName"_s, NodeOperations::readInitiatorName());
+    return reply;
+}
+
 KAUTH_HELPER_MAIN("org.kde.kiscsi.helper", KIscsiHelper)
 
 #include "moc_kiscsihelper.cpp"

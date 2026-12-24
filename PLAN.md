@@ -352,6 +352,22 @@ Decided by the user after reading the `iscsiadm` documentation (section 1a).
 - **v3:** MPIO (dm-multipath), iSNS discovery, optionally a tray applet and notifications for dropped sessions.
 - **Upstream:** personal repo on KDE Invent → KDE incubator (needs a sponsor) → release.
 
+### KDE integration ideas (brainstorm, 2026-12-23)
+Things to make the page feel at home in Plasma. The user chose 1–3 to build first; **1–3 are done** (0.5.prototype): the initiator name with Copy (a password-free helper read), "Storage Servers" kept in `~/.config/kcm_iscsirc`, and a Details sub-page. All three are covered by `flowtest`; still to check on a real server (docs/TESTING.md steps 15–17).
+
+| # | Idea | Notes |
+|---|---|---|
+| 1 | **Show this computer's initiator name, with a Copy button** | Needed to set up access rules on the server; Windows shows it on its Configuration tab. `/etc/iscsi/initiatorname.iscsi` is root-only (0600 on Fedora), so it needs a read-only helper operation that asks no password. |
+| 2 | **Remember looked-up servers** (Windows "Target Portals") | A list with Refresh and Remove, stored in the user's own KDE settings (no administrator rights). Removing a server from the list changes nothing on the system. |
+| 3 | **Details sub-page for each connected target** | Full name, server, state, each disk with size, model and where it is mounted. Uses the KCM's standard sub-page (`push`). |
+| 4 | Notifications when a connection drops or comes back | KNotification from a small background service (KDED module), because the page only runs while open. |
+| 5 | Dolphin right-click menu on an iSCSI drive | "Disconnect iSCSI Target", "Open iSCSI Settings" (a Dolphin service menu). |
+| 6 | Disks & Devices widget | Check how iSCSI disks look there; ideally shown as network storage, not a local disk. |
+| 7 | Warn or inhibit sleep while an iSCSI disk is mounted | Suspending with network storage mounted can corrupt data if the connection times out (PowerDevil inhibition or a warning). |
+| 8 | Translations | `Messages.sh` so KDE's translation teams pick up the strings. Small. |
+| 9 | Handbook page, AppStream metainfo, screenshots | Phase 4; after the real-server test so screenshots show real behaviour. |
+| 10 | Accessibility pass | Keyboard-only use, screen-reader names on the icon-only buttons. |
+
 ---
 
 ## 6. Security notes

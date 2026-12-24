@@ -9,7 +9,7 @@
 Name:           kiscsi
 Version:        0.1.0
 # "prototype" in the release so it is never mistaken for a real release.
-Release:        0.4.prototype%{?dist}
+Release:        0.5.prototype%{?dist}
 Summary:        iSCSI page for Plasma System Settings (AI-generated prototype)
 
 License:        GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
@@ -27,6 +27,7 @@ BuildRequires:  cmake(Qt6Qml)
 BuildRequires:  cmake(Qt6Quick)
 BuildRequires:  cmake(Qt6Test)
 BuildRequires:  cmake(KF6Auth)
+BuildRequires:  cmake(KF6Config)
 BuildRequires:  cmake(KF6CoreAddons)
 BuildRequires:  cmake(KF6I18n)
 BuildRequires:  cmake(KF6KCMUtils)
@@ -78,6 +79,10 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/polkit-1/actions/org.kde.kiscsi.helper.policy
 
 %changelog
+* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.5.prototype
+- Show this computer's initiator name, with a Copy button (read without a password)
+- Remember servers that were looked up, with Refresh and Remove
+- Add a Details page for each connected target
 * Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.4.prototype
 - Add "Open in Dolphin" for each connected disk
 * Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.3.prototype

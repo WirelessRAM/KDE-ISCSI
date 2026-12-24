@@ -34,6 +34,8 @@ class KCMIscsi : public KQuickConfigModule
     Q_PROPERTY(bool demoMode READ demoMode CONSTANT)
     Q_PROPERTY(bool partitionManagerAvailable READ partitionManagerAvailable CONSTANT)
     Q_PROPERTY(bool dolphinAvailable READ dolphinAvailable CONSTANT)
+    Q_PROPERTY(QString initiatorName READ initiatorName NOTIFY initiatorNameChanged)
+    Q_PROPERTY(QStringList servers READ servers NOTIFY serversChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY messagesChanged)
     Q_PROPERTY(QString infoText READ infoText NOTIFY messagesChanged)
 
@@ -47,6 +49,9 @@ public:
     bool demoMode() const;
     bool partitionManagerAvailable() const;
     bool dolphinAvailable() const;
+    QString initiatorName() const;
+    /// Servers looked up before (Windows: "Target Portals"), as "address" or "address:port".
+    QStringList servers() const;
     QString errorText() const;
     QString infoText() const;
 
@@ -60,14 +65,31 @@ public:
     /// Answer to diskInUse(): unmount what can be unmounted, then disconnect regardless.
     Q_INVOKABLE void disconnectAnyway();
     Q_INVOKABLE void removeTarget(int row);
+    /// Look up a remembered server again (Discover Targets).
+    Q_INVOKABLE void refreshServer(int row);
+    /// Take a server off the remembered list. Changes nothing else on the computer.
+    Q_INVOKABLE void removeServer(int row);
+    /**
+     * Everything known about one connected target, for its details page (Windows: the
+     * Properties and Devices dialogs). Empty if it is no longer connected. Keys: targetName,
+     * portal, state, sessionId, iface, disks (a list of maps: lun, device, size, product,
+     * mountPoints, mountsKnown).
+     */
+    Q_INVOKABLE QVariantMap sessionDetails(const QString &targetName, const QString &portal) const;
     Q_INVOKABLE void openInPartitionManager(const QString &devicePath);
     /// Open the disk's file system in Dolphin, mounting it first if needed.
     Q_INVOKABLE void openInDolphin(const QString &devicePath);
     Q_INVOKABLE void clearMessages();
+    /// Copy this computer's initiator name to the clipboard, for pasting into the server's settings.
+    Q_INVOKABLE void copyInitiatorName();
 
 Q_SIGNALS:
     void busyChanged();
     void messagesChanged();
+    void initiatorNameChanged();
+    void serversChanged();
+    /// The connected targets changed; an open details page reads sessionDetails() again.
+    void sessionsUpdated();
     /// A disk of this target is mounted; the page asks the user to unmount it first.
     void diskInUse(const QString &targetName, const QStringList &mountPoints);
 
@@ -82,6 +104,8 @@ private:
     void onFailed(KIscsi::IscsiClient::Operation operation, KIscsi::IscsiClient::Failure failure, int exitCode, const QString &details);
     bool isConnected(const KIscsi::NodeRef &node) const;
     void launchDolphin(const QString &folder);
+    void rememberServer(const QString &host, int port);
+    void saveServers();
 
     KIscsi::IscsiClient m_client;
     KIscsi::Unmounter m_unmounter;
@@ -89,6 +113,8 @@ private:
     KIscsi::TargetsModel m_targets;
     KIscsi::SessionsModel m_sessions;
 
+    QString m_initiatorName; ///< Empty until read, or if it can't be.
+    QStringList m_servers;
     QString m_busyText; ///< Empty when idle.
     QString m_errorText;
     QString m_infoText;

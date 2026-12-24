@@ -10,7 +10,8 @@
 #include <QVariantMap>
 
 /**
- * KAuth helper, runs as root. One action, org.kde.kiscsi.helper.manage, so
+ * KAuth helper, runs as root. One action changes things,
+ * org.kde.kiscsi.helper.manage, so
  * the user is asked for the administrator password once (polkit remembers it
  * for a few minutes) rather than once per step. See PLAN.md section 3a.
  *
@@ -23,7 +24,11 @@
  * The work itself is in src/common/nodeoperations.cpp. The reply always
  * carries NodeOperations::Result as data; a malformed request is refused.
  *
- * The slot name must match the last component of the action ID.
+ * A second, read-only action, org.kde.kiscsi.helper.readinitiatorname, needs
+ * no password: it only returns this computer's initiator name, which the
+ * page shows so the user can copy it into the server's access rules.
+ *
+ * Slot names must match the last component of the action ID.
  */
 class KIscsiHelper : public QObject
 {
@@ -31,4 +36,6 @@ class KIscsiHelper : public QObject
 
 public Q_SLOTS:
     KAuth::ActionReply manage(const QVariantMap &args);
+    /// org.kde.kiscsi.helper.readinitiatorname: no arguments, no password. Returns {"initiatorName": ...}.
+    KAuth::ActionReply readinitiatorname(const QVariantMap &args);
 };

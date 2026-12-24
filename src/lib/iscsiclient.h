@@ -84,6 +84,8 @@ public:
     void disconnectNode(const NodeRef &node);
     /// Delete the saved record of a target that is not connected.
     void forgetNode(const NodeRef &node);
+    /// Ask the helper for this computer's initiator name (no password). Answer: initiatorNameRead().
+    void readInitiatorName();
 
     /**
      * Sort an answer from KAuth into a Failure. Returns false if it was a success.
@@ -93,6 +95,8 @@ public:
 
 Q_SIGNALS:
     void sessionsChanged();
+    /// Empty if it could not be read (for example, the helper is not installed).
+    void initiatorNameRead(const QString &name);
     void discovered(const QString &host, int port, const QList<KIscsi::NodeRef> &targets);
     /// Connect, disconnect or forget worked.
     void finished(KIscsi::IscsiClient::Operation operation, const KIscsi::NodeRef &node);

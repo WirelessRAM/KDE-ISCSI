@@ -9,10 +9,15 @@
 #include "portal.h"
 #include "systemstate.h"
 
+#include <KConfigGroup>
+#include <KFormat>
 #include <KLocalizedString>
 #include <KPluginFactory>
+#include <KSharedConfig>
 
+#include <QClipboard>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QProcess>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -38,6 +43,7 @@ KCMIscsi::KCMIscsi(QObject *parent, const KPluginMetaData &metaData)
     connect(&m_client, &IscsiClient::sessionsChanged, this, [this]() {
         m_sessions.setSessions(m_client.sessions());
         m_targets.setSessions(m_client.sessions());
+        Q_EMIT sessionsUpdated();
         qCDebug(KISCSI_KCM) << "Live sessions:" << m_client.sessions().size(); // count only, no names
     });
     connect(&m_client, &IscsiClient::discovered, this, &KCMIscsi::onDiscovered);
@@ -70,7 +76,19 @@ KCMIscsi::KCMIscsi(QObject *parent, const KPluginMetaData &metaData)
     m_client.setParentWindowProvider([this]() -> QWindow * {
         return mainUi() ? mainUi()->window() : nullptr;
     });
+    connect(&m_client, &IscsiClient::initiatorNameRead, this, [this](const QString &name) {
+        m_initiatorName = name;
+        Q_EMIT initiatorNameChanged();
+    });
+
+    // Remembered servers live in the user's own settings file (~/.config/kcm_iscsirc).
+    // Demo mode keeps them in memory only, so it changes nothing on the computer.
+    if (!demoMode()) {
+        m_servers = KSharedConfig::openConfig(u"kcm_iscsirc"_s)->group(u"Servers"_s).readEntry("Addresses", QStringList());
+    }
+
     m_client.start();
+    m_client.readInitiatorName();
     qCDebug(KISCSI_KCM) << "KCM loaded" << (demoMode() ? "(demo mode)" : "");
 }
 
@@ -104,6 +122,24 @@ bool KCMIscsi::demoMode() const
 bool KCMIscsi::partitionManagerAvailable() const
 {
     return !demoMode() && !QStandardPaths::findExecutable(u"partitionmanager"_s).isEmpty();
+}
+
+QString KCMIscsi::initiatorName() const
+{
+    return m_initiatorName;
+}
+
+void KCMIscsi::copyInitiatorName()
+{
+    if (!m_initiatorName.isEmpty()) {
+        QGuiApplication::clipboard()->setText(m_initiatorName);
+        showInfo(i18nc("@info", "Copied this computer's initiator name. Paste it into the storage server's list of allowed initiators."));
+    }
+}
+
+QStringList KCMIscsi::servers() const
+{
+    return m_servers;
 }
 
 bool KCMIscsi::dolphinAvailable() const
@@ -200,7 +236,7 @@ void KCMIscsi::startDiscovery(const QString &portalText, bool connectIfOne)
 
 void KCMIscsi::onDiscovered(const QString &host, int port, const QList<NodeRef> &targets)
 {
-    Q_UNUSED(port)
+    rememberServer(host, port); // it answered, so it is worth remembering
     const bool wasQuickConnect = m_quickConnect;
     m_quickConnect = false;
 
@@ -288,6 +324,85 @@ void KCMIscsi::disconnectAnyway()
     // The answer arrives in Unmounter::finished (see the constructor).
     setBusy(i18nc("@info:progress", "Unmounting the disks of %1…", m_inUse.node.target));
     m_unmounter.unmount(m_inUseVolumes);
+}
+
+// ---- Details page ------------------------------------------------------------------
+
+QVariantMap KCMIscsi::sessionDetails(const QString &targetName, const QString &portal) const
+{
+    for (const SessionInfo &session : m_client.sessions()) {
+        if (session.node.target != targetName || session.node.portal() != portal) {
+            continue;
+        }
+        // Mount points are only looked up if Solid can see this computer's volumes.
+        const bool mountsKnown = demoMode() || SystemState::canCheckMounts();
+        QVariantList disks;
+        for (const LunInfo &lun : session.luns) {
+            QStringList mountPoints;
+            if (demoMode()) {
+                mountPoints = IscsiClient::demoMountPoints(session.node);
+            } else if (mountsKnown) {
+                for (const SystemState::MountedVolume &volume : SystemState::mountedVolumesOf(lun.device)) {
+                    mountPoints.append(volume.mountPoint);
+                }
+            }
+            disks.append(QVariantMap{
+                {u"lun"_s, lun.lun},
+                {u"device"_s, lun.devicePath()},
+                {u"size"_s, KFormat().formatByteSize(double(lun.sizeBytes))},
+                {u"product"_s, QString(lun.vendor + u' ' + lun.model).trimmed()},
+                {u"mountPoints"_s, mountPoints},
+                {u"mountsKnown"_s, mountsKnown},
+            });
+        }
+        return {
+            {u"targetName"_s, session.node.target},
+            {u"portal"_s, session.node.portal()},
+            {u"state"_s, SessionsModel::stateText(session.state)},
+            {u"sessionId"_s, session.id},
+            {u"iface"_s, session.node.iface},
+            {u"disks"_s, disks},
+        };
+    }
+    return {};
+}
+
+// ---- Remembered servers ------------------------------------------------------------
+
+void KCMIscsi::rememberServer(const QString &host, int port)
+{
+    // Written the way the user would type it: port only if not the default.
+    const QString bracketed = host.contains(u':') ? u'[' + host + u']' : host;
+    const QString address = port == 3260 ? host : bracketed + u':' + QString::number(port);
+    if (!m_servers.contains(address)) {
+        m_servers.append(address);
+        saveServers();
+    }
+}
+
+void KCMIscsi::saveServers()
+{
+    if (!demoMode()) {
+        KConfigGroup group = KSharedConfig::openConfig(u"kcm_iscsirc"_s)->group(u"Servers"_s);
+        group.writeEntry("Addresses", m_servers);
+        group.sync();
+    }
+    Q_EMIT serversChanged();
+}
+
+void KCMIscsi::refreshServer(int row)
+{
+    if (row >= 0 && row < m_servers.size()) {
+        discoverTargets(m_servers.at(row));
+    }
+}
+
+void KCMIscsi::removeServer(int row)
+{
+    if (row >= 0 && row < m_servers.size()) {
+        m_servers.removeAt(row);
+        saveServers();
+    }
 }
 
 void KCMIscsi::removeTarget(int row)

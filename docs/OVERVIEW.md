@@ -24,13 +24,15 @@ and behaves like every other System Settings page.
 
 | File | What it does |
 |---|---|
-| `ui/main.qml` | The screen: message banners, the address bar with **Discover Targets** and **Quick Connect**, "Connected Targets" (each with its disks) and "Discovered Targets". It contains no logic of its own; it only shows state and passes clicks on. |
+| `ui/main.qml` | The screen: message banners, the address bar with **Discover Targets** and **Quick Connect**, "Connected Targets" (each with its disks), "Discovered Targets", "Storage Servers" (servers looked up before, with **Refresh** and **Remove**) and, at the bottom, this computer's initiator name with a **Copy** button. It contains no logic of its own; it only shows state and passes clicks on. |
+| `ui/TargetDetails.qml` | The **Details** sub-page of a connected target (Windows: its Properties and Devices dialogs): server, status, kernel session, and each disk with its size, model and where it is mounted. Read-only. |
 | `kcm_iscsi.cpp` | Runs the Quick Connect steps in order and turns failures into short messages a non-expert can act on. It does one thing at a time, so it is easy to follow. |
 | `kcmiscsidata.cpp` | Tells System Settings whether to **show the page at all**. It is hidden unless the iSCSI tools (`iscsiadm`) are installed, so people who don't use iSCSI never see it. |
 
 **Safety built into the page:**
 - **Disconnecting a disk that is in use stops and asks first,** in a "Disk in Use" dialog that says where it is mounted. Cancel is the default. **Disconnect Anyway** first unmounts it through Solid, the same as Eject in Dolphin, so pending changes are saved, then disconnects even if that didn't work and says so. If Solid can't see the computer's volumes at all, the page can't tell, so it refuses too.
 - **Open in Dolphin** (a button on each disk, when Dolphin is installed) opens the disk's files. If it isn't mounted yet, it is mounted first through Solid, exactly as clicking it in Dolphin's Devices panel would (usually at `/run/media/<user>/<label>`). Locked encrypted disks must be unlocked in Dolphin.
+- **Remembered servers** are kept in the user's own settings file (`~/.config/kcm_iscsirc`), not in the system, so remembering or removing one needs no password and changes nothing else. A server is remembered once it has answered a look-up. Demo mode keeps them in memory only.
 - **A small line at the bottom of the page** says it is an AI-generated prototype.
 
 ### 2. The client library (`src/lib/`)
@@ -47,7 +49,7 @@ This part runs as the logged-in user, with no special rights.
 
 ### 3. The root helper (`src/helper/`)
 This is the **only** code that runs with administrator rights, so it is deliberately small.
-It runs the standard `iscsiadm` tool, and it can do exactly four things:
+It runs the standard `iscsiadm` tool, and it can do exactly four things, plus one read:
 
 | Request | What it runs |
 |---|---|
@@ -55,13 +57,14 @@ It runs the standard `iscsiadm` tool, and it can do exactly four things:
 | **Connect** | Create the target's saved record if there is none yet (an existing one is left as it is, so a saved password is kept), log in, and only if that worked, set it to **reconnect at startup**. If the login fails, a record it just created is deleted again. |
 | **Disconnect** | Log out, then set it to **stay disconnected after a restart**. |
 | **Forget** | Delete the saved record. Refused while the target is connected. |
+| **Read the initiator name** | Reads the one `InitiatorName=` line of `/etc/iscsi/initiatorname.iscsi` (a file only the administrator can read) and checks it looks like an iSCSI name. This is a separate permission that asks **no password**, because the name is not secret: storage servers see it on every connection. |
 
 It has no "run any command" feature. Every value it receives is checked again on its own side,
 even though the page already checked it, and anything a server sends back is checked too. It never
 uses a shell, it throws away `iscsiadm`'s output (which can contain saved passwords) except the list
 of targets, and it never logs what it is working on.
 
-All four share **one** permission ("Manage iSCSI storage connections"), so a Quick Connect asks
+The four changes share **one** permission ("Manage iSCSI storage connections"), so a Quick Connect asks
 for the administrator password once, and not again for a few minutes.
 
 ### 4. Shared checks (`src/common/`)

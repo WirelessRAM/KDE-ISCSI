@@ -4,6 +4,8 @@
 
 #include "iscsiclient.h"
 
+#include "nodevalidation.h"
+
 #include <KAuth/Action>
 #include <KAuth/ActionReply>
 #include <KAuth/ExecuteJob>
@@ -19,6 +21,7 @@ namespace
 {
 const QString HelperId = u"org.kde.kiscsi.helper"_s;
 const QString ManageAction = u"org.kde.kiscsi.helper.manage"_s;
+const QString ReadInitiatorNameAction = u"org.kde.kiscsi.helper.readinitiatorname"_s;
 
 /// The password dialog may stay open for a while, and a login may take over two minutes.
 constexpr int HelperTimeoutMs = 5 * 60 * 1000;
@@ -189,6 +192,32 @@ void IscsiClient::runNodeOperation(Operation operation, const QString &name, con
     runHelper(operation, arguments, [this, operation, node](const NodeOperations::Result &) {
         Q_EMIT finished(operation, node);
     });
+}
+
+void IscsiClient::readInitiatorName()
+{
+    if (m_demo) {
+        QTimer::singleShot(0, this, [this]() {
+            Q_EMIT initiatorNameRead(u"iqn.2026-12.org.example.demo:this-computer"_s);
+        });
+        return;
+    }
+    KAuth::Action action(ReadInitiatorNameAction);
+    action.setHelperId(HelperId);
+    if (action.status() == KAuth::Action::InvalidStatus) {
+        // Helper not installed: the page simply doesn't show the name.
+        QTimer::singleShot(0, this, [this]() {
+            Q_EMIT initiatorNameRead(QString());
+        });
+        return;
+    }
+    KAuth::ExecuteJob *job = action.execute();
+    connect(job, &KJob::result, this, [this, job]() {
+        const QString name = job->error() == 0 ? job->data().value(u"initiatorName"_s).toString() : QString();
+        // Checked again here: only a valid iSCSI name is ever shown.
+        Q_EMIT initiatorNameRead(Validation::isValidTargetName(name) ? name : QString());
+    });
+    job->start();
 }
 
 void IscsiClient::connectNode(const NodeRef &node)

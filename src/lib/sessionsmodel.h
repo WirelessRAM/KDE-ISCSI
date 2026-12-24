@@ -36,6 +36,9 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
+    /// The kernel's session state ("LOGGED_IN", …) in words, e.g. "Connected".
+    static QString stateText(const QString &kernelState);
+
     void setSessions(const QList<SessionInfo> &sessions);
     SessionInfo sessionAt(int row) const;
 

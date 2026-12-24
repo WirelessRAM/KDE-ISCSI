@@ -5,6 +5,7 @@
 #include "nodeoperations.h"
 #include "nodevalidation.h"
 
+#include <QFile>
 #include <QFileInfo>
 #include <QProcess>
 #include <QProcessEnvironment>
@@ -245,6 +246,26 @@ QList<NodeRef> parseDiscoveryOutput(const QByteArray &output)
         }
     }
     return found;
+}
+
+// ---- Initiator name -----------------------------------------------------------------
+
+QString readInitiatorName(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    // The file is a few lines: comments, and "InitiatorName=iqn....". Read at most 64 KiB.
+    const QList<QByteArray> lines = file.read(64 * 1024).split('\n');
+    for (const QByteArray &rawLine : lines) {
+        const QString line = QString::fromLatin1(rawLine).trimmed();
+        if (line.startsWith(u"InitiatorName="_s)) {
+            const QString name = line.mid(QStringLiteral("InitiatorName=").size()).trimmed();
+            return Validation::isValidTargetName(name) ? name : QString();
+        }
+    }
+    return {};
 }
 
 // ---- The four operations ------------------------------------------------------------

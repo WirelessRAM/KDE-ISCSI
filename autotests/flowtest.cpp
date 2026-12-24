@@ -18,11 +18,12 @@ using namespace Qt::StringLiterals;
  * Clicks through the whole page in demo mode (no storage server, nothing on
  * the computer changes), with the QML page loaded, and fails on any warning.
  *
- * Steps: bad address -> Discover Targets on a one-target server (lists it,
- * connects nothing) -> Quick Connect on a two-target server (lists both, picks
- * none) -> connect one -> it shows as connected with a disk -> disconnect ->
- * forget one -> Quick Connect on the one-target server (connects by itself) ->
- * disconnect it while its disk is "in use" -> Disconnect Anyway.
+ * Steps: initiator name shown -> bad address -> Discover Targets on a one-target
+ * server (lists it, connects nothing) -> Quick Connect on a two-target server
+ * (lists both, picks none) -> connect one -> it shows as connected with a disk ->
+ * its details page opens -> disconnect -> forget one -> Quick Connect on the
+ * one-target server (connects by itself) -> both servers are remembered, refresh
+ * and remove one -> disconnect while its disk is "in use" -> Disconnect Anyway.
  * In demo mode 192.0.2.11 offers one target and any other server offers two.
  */
 class FlowTest : public QObject
@@ -75,6 +76,12 @@ private Q_SLOTS:
         QVERIFY(m_kcm->property("demoMode").toBool());
     }
 
+    void initiatorNameIsShown()
+    {
+        // Demo mode has a made-up name; the real one comes from the helper without a password.
+        QTRY_COMPARE(m_kcm->property("initiatorName").toString(), u"iqn.2026-12.org.example.demo:this-computer"_s);
+    }
+
     void badAddressShowsError()
     {
         call("quickConnect", u"not a server!"_s);
@@ -117,6 +124,23 @@ private Q_SLOTS:
         QVERIFY(targets->index(1, 0).data(targets->roleNames().key("connected")).toBool());
     }
 
+    void detailsPage()
+    {
+        // The details page opens for the connected target and shows its disk.
+        QAbstractItemModel *sessions = model("sessions");
+        const QString target = sessions->index(0, 0).data(sessions->roleNames().key("targetName")).toString();
+        const QString portal = sessions->index(0, 0).data(sessions->roleNames().key("portal")).toString();
+        QVariantMap details;
+        QVERIFY(QMetaObject::invokeMethod(m_kcm, "sessionDetails", Q_RETURN_ARG(QVariantMap, details), Q_ARG(QString, target), Q_ARG(QString, portal)));
+        QCOMPARE(details.value(u"targetName"_s).toString(), target);
+        QCOMPARE(details.value(u"disks"_s).toList().size(), 1);
+
+        m_kcm->push(u"TargetDetails.qml"_s, {{u"targetName"_s, target}, {u"portal"_s, portal}});
+        QCOMPARE(m_kcm->depth(), 2);
+        m_kcm->pop();
+        QCOMPARE(m_kcm->depth(), 1);
+    }
+
     void disconnect()
     {
         call("disconnectSession", 0);
@@ -136,6 +160,17 @@ private Q_SLOTS:
         call("quickConnect", u"192.0.2.11"_s);
         QTRY_VERIFY_WITH_TIMEOUT(!busy(), 5000);
         QCOMPARE(model("sessions")->rowCount(), 1);
+    }
+
+    void serversAreRemembered()
+    {
+        // Both servers looked up so far are remembered (in memory only, in demo mode).
+        QCOMPARE(m_kcm->property("servers").toStringList(), QStringList({u"192.0.2.11"_s, u"192.0.2.10"_s}));
+        call("refreshServer", 1);
+        QVERIFY(busy());
+        QTRY_VERIFY_WITH_TIMEOUT(!busy(), 5000);
+        call("removeServer", 1);
+        QCOMPARE(m_kcm->property("servers").toStringList(), QStringList({u"192.0.2.11"_s}));
     }
 
     void diskInUseThenDisconnectAnyway()

@@ -137,6 +137,17 @@ KCM.SimpleKCM {
                             title: sessionDelegate.targetName
                             subtitle: i18nc("@info portal address · connection status", "%1 · %2", sessionDelegate.portal, sessionDelegate.status)
                         }
+                        QQC2.ToolButton {
+                            icon.name: "documentinfo"
+                            text: i18nc("@action:button", "Details")
+                            display: QQC2.AbstractButton.IconOnly
+                            QQC2.ToolTip.text: text
+                            QQC2.ToolTip.visible: hovered
+                            onClicked: kcm.push("TargetDetails.qml", {
+                                targetName: sessionDelegate.targetName,
+                                portal: sessionDelegate.portal
+                            })
+                        }
                         QQC2.Button {
                             text: i18nc("@action:button", "Disconnect")
                             icon.name: "network-disconnect"
@@ -251,6 +262,52 @@ KCM.SimpleKCM {
                 }
             }
         }
+
+        // ---- Remembered servers (Windows: "Target Portals") ---------------------
+        Kirigami.ListSectionHeader {
+            Layout.fillWidth: true
+            visible: serversRepeater.count > 0
+            text: i18nc("@title:group", "Storage Servers")
+        }
+
+        Repeater {
+            id: serversRepeater
+            model: kcm.servers
+
+            delegate: QQC2.ItemDelegate {
+                id: serverDelegate
+
+                required property int index
+                required property string modelData
+
+                Layout.fillWidth: true
+                hoverEnabled: false
+                down: false
+
+                contentItem: RowLayout {
+                    KD.IconTitleSubtitle {
+                        Layout.fillWidth: true
+                        icon.name: "network-server"
+                        title: serverDelegate.modelData
+                    }
+                    QQC2.Button {
+                        text: i18nc("@action:button look up this server's targets again", "Refresh")
+                        icon.name: "view-refresh"
+                        enabled: !kcm.busy
+                        onClicked: kcm.refreshServer(serverDelegate.index)
+                    }
+                    QQC2.ToolButton {
+                        icon.name: "list-remove"
+                        text: i18nc("@action:button", "Remove from list")
+                        display: QQC2.AbstractButton.IconOnly
+                        enabled: !kcm.busy
+                        QQC2.ToolTip.text: i18nc("@info:tooltip", "Remove from this list. Nothing on the server or this computer changes.")
+                        QQC2.ToolTip.visible: hovered
+                        onClicked: kcm.removeServer(serverDelegate.index)
+                    }
+                }
+            }
+        }
     }
 
     // Shown when the page has nothing to list yet.
@@ -258,20 +315,54 @@ KCM.SimpleKCM {
         parent: root
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
-        visible: sessionsRepeater.count === 0 && targetsRepeater.count === 0
+        visible: sessionsRepeater.count === 0 && targetsRepeater.count === 0 && serversRepeater.count === 0
         icon.name: "network-server-database"
         text: i18nc("@info:placeholder", "No iSCSI targets yet")
         explanation: i18nc("@info:usagetip", "Type the address of your storage server above. Discover Targets lists what it offers; Quick Connect also connects if it offers just one.")
     }
 
-    footer: QQC2.Label {
-        // Transparency: this page is a prototype and says so.
-        padding: Kirigami.Units.smallSpacing
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.Wrap
-        font: Kirigami.Theme.smallFont
-        opacity: 0.7
-        text: i18nc("@info", "AI-generated prototype (written with Claude). Not for production use.")
+    footer: ColumnLayout {
+        spacing: 0
+
+        // This computer's iSCSI name, which storage servers use in their access rules
+        // (Windows shows it on the Configuration tab). Hidden if it can't be read.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Kirigami.Units.largeSpacing
+            Layout.rightMargin: Kirigami.Units.largeSpacing
+            visible: kcm.initiatorName !== ""
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.Label {
+                text: i18nc("@label", "This computer's initiator name:")
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                text: kcm.initiatorName
+                elide: Text.ElideMiddle
+                font.family: "monospace"
+                Accessible.name: i18nc("@label", "Initiator name")
+            }
+            QQC2.ToolButton {
+                icon.name: "edit-copy"
+                text: i18nc("@action:button", "Copy")
+                display: QQC2.AbstractButton.IconOnly
+                QQC2.ToolTip.text: i18nc("@info:tooltip", "Copy the initiator name")
+                QQC2.ToolTip.visible: hovered
+                onClicked: kcm.copyInitiatorName()
+            }
+        }
+
+        QQC2.Label {
+            // Transparency: this page is a prototype and says so.
+            Layout.fillWidth: true
+            padding: Kirigami.Units.smallSpacing
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            opacity: 0.7
+            text: i18nc("@info", "AI-generated prototype (written with Claude). Not for production use.")
+        }
     }
 
     Kirigami.PromptDialog {
