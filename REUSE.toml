@@ -1,11 +1,11 @@
 # AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
 version = 1
-SPDX-PackageName = "kiscsi"
+SPDX-PackageName = "kde-iscsi"
 SPDX-PackageDownloadLocation = "https://invent.kde.org/"
 
 # Files that cannot carry an SPDX comment header (JSON) or are project metadata.
 [[annotations]]
 path = ["src/kcm/kcm_iscsi.json", "PLAN.md", "README.md", "docs/**", ".gitignore", ".gitlab-ci.yml", ".kde-ci.yml"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 KiISCSI Authors"
+SPDX-FileCopyrightText = "2026 KDE-ISCSI Authors"
 SPDX-License-Identifier = "CC0-1.0"

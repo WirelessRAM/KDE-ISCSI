@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-FileCopyrightText: 2026 KiISCSI Authors
+# SPDX-FileCopyrightText: 2026 KDE-ISCSI Authors
 # SPDX-License-Identifier: CC0-1.0
 # AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
 #
@@ -9,17 +9,17 @@
 set -eu
 
 cd "$(dirname "$0")/../.."
-version=$(sed -n 's/^Version: *//p' packaging/fedora/kiscsi.spec)
+version=$(sed -n 's/^Version: *//p' packaging/fedora/kde-iscsi.spec)
 top="$PWD/build-rpm"
 rm -rf "$top"
 mkdir -p "$top/SOURCES"
 
 # Source tarball: everything except build output and git data.
 tar --exclude='./build*' --exclude='./.git' --exclude='./.cache' \
-    --transform "s|^\./|kiscsi-$version/|" \
-    -czf "$top/SOURCES/kiscsi-$version.tar.gz" .
+    --transform "s|^\./|kde-iscsi-$version/|" \
+    -czf "$top/SOURCES/kde-iscsi-$version.tar.gz" .
 
-rpmbuild --define "_topdir $top" -ba packaging/fedora/kiscsi.spec
+rpmbuild --define "_topdir $top" -ba packaging/fedora/kde-iscsi.spec
 echo
 echo "Built:"
 find "$top/RPMS" -name '*.rpm'

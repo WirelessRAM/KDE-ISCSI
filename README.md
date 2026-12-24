@@ -2,14 +2,15 @@
 > a non-developer. It is **not for production use**. It is an example made to show KDE developers
 > the requested feature. See [docs/PROPOSAL.md](docs/PROPOSAL.md) and [docs/OVERVIEW.md](docs/OVERVIEW.md).
 
-# KiISCSI
+# KDE-ISCSI
 
 An iSCSI initiator module for KDE Plasma System Settings. The goal is to make connecting
 to iSCSI storage on Plasma as easy as the Windows iSCSI Initiator.
 
 **Status:** Phase 4 started: there is now a Fedora test package, so the root helper can be installed.
-The page works end to end in **demo mode**, but it has **not** been run against real iSCSI storage yet.
-To try it for real, follow [docs/TESTING.md](docs/TESTING.md), on a test machine with a throwaway target.
+The page works end to end in **demo mode**, and its requester uses it day to day with one real
+TrueNAS iSCSI target. The full real-server test list in [docs/TESTING.md](docs/TESTING.md) has not
+been worked through yet, so try it on a test machine with a throwaway target first.
 [PLAN.md](PLAN.md) has the design, the Phase 0 findings and the roadmap.
 
 ## Build (Fedora 45 distrobox)
@@ -27,9 +28,9 @@ loads the module offscreen, and checks clang-format and REUSE.
 distrobox enter kiscsi-dev -- packaging/fedora/build-rpm.sh
 ```
 
-This builds `build-rpm/RPMS/x86_64/kiscsi-*.rpm`. Installing it puts a helper on the system that
+This builds `build-rpm/RPMS/x86_64/kde-iscsi-*.rpm`. Installing it puts a helper on the system that
 runs `iscsiadm` as root after a password prompt, so read [docs/TESTING.md](docs/TESTING.md) first.
-Remove it with `sudo dnf remove kiscsi`.
+Remove it with `sudo dnf remove kde-iscsi`.
 
 ## Try it without installing
 
@@ -44,3 +45,9 @@ To see it listed in System Settings under **Connected Devices → Disks & Camera
 ```bash
 QT_PLUGIN_PATH=$PWD/build/bin systemsettings
 ```
+
+## Credits
+
+KDE-ISCSI took inspiration from an earlier project on the KDE Store:
+<https://store.kde.org/p/1128235/>. No code was copied from it; this prototype was written from
+scratch.

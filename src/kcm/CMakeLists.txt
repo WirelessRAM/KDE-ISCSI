@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 KiISCSI Authors
+# SPDX-FileCopyrightText: 2026 KDE-ISCSI Authors
 # SPDX-License-Identifier: BSD-3-Clause
 # AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
 
@@ -16,7 +16,7 @@ ecm_qt_declare_logging_category(kcm_iscsi
     HEADER kiscsi_kcm_debug.h
     IDENTIFIER KISCSI_KCM
     CATEGORY_NAME kiscsi.kcm
-    DESCRIPTION "KiISCSI System Settings module"
+    DESCRIPTION "KDE-ISCSI System Settings module"
     EXPORT KISCSI
 )
 

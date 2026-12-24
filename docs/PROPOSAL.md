@@ -82,6 +82,11 @@ the `iscsiadm` documentation. The full list is in `PLAN.md`, section 1a.
 3. Is one polkit action for all four operations right, or should look-up and connect be separate actions?
 4. Would anyone sponsor this through KDE incubation?
 
+## Inspiration
+
+This prototype took inspiration from an earlier project on the KDE Store:
+<https://store.kde.org/p/1128235/>. No code was copied from it.
+
 ## How to look at it
 
 - **Plain-language tour of the code:** `docs/OVERVIEW.md`

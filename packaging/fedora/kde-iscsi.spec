@@ -1,15 +1,17 @@
-# SPDX-FileCopyrightText: 2026 KiISCSI Authors
+# SPDX-FileCopyrightText: 2026 KDE-ISCSI Authors
 # SPDX-License-Identifier: CC0-1.0
 # AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
 #
 # Fedora package for the prototype, so the root helper can be installed and
 # tried against a real iSCSI target. Build it with packaging/fedora/build-rpm.sh.
-# Remove it again with: sudo dnf remove kiscsi
+# Remove it again with: sudo dnf remove kde-iscsi
 
-Name:           kiscsi
+Name:           kde-iscsi
 Version:        0.1.0
 # "prototype" in the release so it is never mistaken for a real release.
-Release:        0.8.prototype%{?dist}
+Release:        0.9.prototype%{?dist}
+# Earlier builds were called kiscsi; this package replaces them.
+Obsoletes:      kiscsi < 0.1.0-0.9
 Summary:        iSCSI page for Plasma System Settings (AI-generated prototype)
 
 License:        GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
@@ -79,24 +81,27 @@ export QT_QPA_PLATFORM=offscreen
 %{_datadir}/polkit-1/actions/org.kde.kiscsi.helper.policy
 
 %changelog
-* Thu Dec 24 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.8.prototype
+* Thu Dec 24 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.9.prototype
+- Rename the project to KDE-ISCSI (package kde-iscsi, replacing kiscsi)
+- Credit the KDE Store project it took inspiration from
+* Thu Dec 24 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.8.prototype
 - Follow the KDE Human Interface Guidelines more closely: one "Open" menu per disk,
   click a connected target to see its details, screen-reader names, tooltips on focus
-* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.7.prototype
+* Wed Dec 23 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.7.prototype
 - Fix Open in Filelight: it opened Filelight without scanning the disk
-* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.6.prototype
+* Wed Dec 23 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.6.prototype
 - Start the Storage Servers list with the servers of already-connected targets
 - Add "Open in Filelight" for each connected disk
-* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.5.prototype
+* Wed Dec 23 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.5.prototype
 - Show this computer's initiator name, with a Copy button (read without a password)
 - Remember servers that were looked up, with Refresh and Remove
 - Add a Details page for each connected target
-* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.4.prototype
+* Wed Dec 23 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.4.prototype
 - Add "Open in Dolphin" for each connected disk
-* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.3.prototype
+* Wed Dec 23 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.3.prototype
 - Rename the page to "iSCSI"
 - Add "Disconnect Anyway" (unmounts first, then disconnects) to the Disk in Use dialog
-* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.2.prototype
+* Wed Dec 23 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.2.prototype
 - Fix the empty text in the administrator password dialog
-* Wed Dec 23 2026 KiISCSI Authors <noreply@example.invalid> - 0.1.0-0.1.prototype
+* Wed Dec 23 2026 KDE-ISCSI Authors <noreply@example.invalid> - 0.1.0-0.1.prototype
 - First test package of the AI-generated prototype

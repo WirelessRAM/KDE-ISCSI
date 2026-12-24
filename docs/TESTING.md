@@ -2,7 +2,7 @@
 > directed by a non-developer. It is **not for production use**. Install it only on a test machine,
 > and only to try it out.
 
-# Trying KiISCSI against a real iSCSI server
+# Trying KDE-ISCSI against a real iSCSI server
 
 This is the manual test that has never been run: the page and its root helper against real
 storage. It takes about half an hour, including three restarts.
@@ -30,11 +30,11 @@ distrobox enter kiscsi-dev -- packaging/fedora/build-rpm.sh
 Then install it on this computer (you will be asked for your password):
 
 ```bash
-sudo dnf install ./build-rpm/RPMS/x86_64/kiscsi-0.1.0-0.8.prototype.fc45.x86_64.rpm
+sudo dnf install ./build-rpm/RPMS/x86_64/kde-iscsi-0.1.0-0.9.prototype.fc45.x86_64.rpm
 ```
 
 It installs the page, the helper (`/usr/libexec/kf6/kauth/kiscsi_helper`) and its polkit and
-D-Bus files. To remove everything again: `sudo dnf remove kiscsi`.
+D-Bus files. To remove everything again: `sudo dnf remove kde-iscsi`.
 
 ## 2. Note what is saved before testing
 
@@ -92,6 +92,6 @@ Before sharing any output, check it for anything private (server names, addresse
 
 ## 5. Afterwards
 
-- Remove the package: `sudo dnf remove kiscsi`. The saved record of anything still connected
+- Remove the package: `sudo dnf remove kde-iscsi`. The saved record of anything still connected
   stays, like any `iscsiadm` record; forget or disconnect it first if you want it gone.
 - Delete the test target on the server.

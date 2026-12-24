@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 KiISCSI Authors
+// SPDX-FileCopyrightText: 2026 KDE-ISCSI Authors
 // SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 // AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
 

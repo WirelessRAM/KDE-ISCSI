@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 KiISCSI Authors
+# SPDX-FileCopyrightText: 2026 KDE-ISCSI Authors
 # SPDX-License-Identifier: BSD-3-Clause
 # AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
 

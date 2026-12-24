@@ -2,13 +2,13 @@
 > working from the requests of a non-developer. It is **not for production use**. It exists only to
 > show KDE developers what is being asked for. Review everything before reusing any of it.
 
-# How KiISCSI works, in plain language
+# How KDE-ISCSI works, in plain language
 
 ## What it is for
 
 On Windows, connecting a computer to network storage (an "iSCSI target") takes one panel:
 type the storage server's address, click **Quick Connect**, and a new disk appears.
-KDE Plasma has no equivalent. KiISCSI is a prototype of that panel as a page in **System Settings**.
+KDE Plasma has no equivalent. KDE-ISCSI is a prototype of that panel as a page in **System Settings**.
 
 ## The four parts
 
@@ -118,4 +118,4 @@ KISCSI_DEMO=1 QT_PLUGIN_PATH=$PWD/build/bin kcmshell6 kcm_iscsi
 - **Swap is not checked.** A disk used as swap space is not reported as "in use" (Solid lists only mounted file systems).
 - **Servers aren't remembered.** Unlike Windows' Discovery tab, the page doesn't keep a list of servers between visits; type the address again.
 - **No passwords (CHAP).** Targets that need a password can't be connected yet.
-- The copyright holder is a placeholder ("KiISCSI Authors").
+- The copyright holder is a placeholder ("KDE-ISCSI Authors").
