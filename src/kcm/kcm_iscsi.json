@@ -1,0 +1,11 @@
+{
+    "X-KiISCSI-Notice": "AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.",
+    "KPlugin": {
+        "Description": "Connect to network storage over iSCSI (AI-generated prototype, not for production use)",
+        "Icon": "network-server-database",
+        "Name": "iSCSI"
+    },
+    "X-KDE-Keywords": "iSCSI,SAN,storage,target,initiator,portal,LUN,network disk,IQN,TrueNAS",
+    "X-KDE-System-Settings-Parent-Category": "removable-storage",
+    "X-KDE-Weight": 60
+}

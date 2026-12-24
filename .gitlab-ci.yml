@@ -1,0 +1,9 @@
+# AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
+# KDE Invent CI: standard KDE templates (build + tests on Qt 6, REUSE lint, clang-format).
+# Takes effect once the repository is hosted on invent.kde.org.
+include:
+  - project: sysadmin/ci-utilities
+    file:
+      - /gitlab-templates/linux-qt6.yml
+      - /gitlab-templates/reuse-lint.yml
+      - /gitlab-templates/clang-format.yml

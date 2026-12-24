@@ -1,0 +1,6 @@
+# AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
+/build*/
+/.clang-format
+/.cache/
+compile_commands.json
+*.user

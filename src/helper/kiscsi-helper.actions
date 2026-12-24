@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 KiISCSI Authors
+# SPDX-License-Identifier: CC0-1.0
+# AI-generated prototype (written with Claude by Anthropic). Not for production use; an example only.
+#
+# KAuth action definitions; kauth-policy-gen turns this into a polkit .policy file.
+# KAuth spells polkit "auth_admin_keep" as Policy=auth_admin + Persistence=session:
+# the administrator password is asked once and remembered for a few minutes,
+# the usual polkit setting for storage actions.
+#
+# One action covers looking up, connecting, disconnecting and forgetting targets,
+# so a Quick Connect (look up, then connect) asks for the password only once.
+
+[Domain]
+Name=iSCSI
+Icon=network-server-database
+URL=https://invent.kde.org/
+
+[org.kde.kiscsi.helper.manage]
+Name=Manage iSCSI storage connections
+# Description is the sentence shown in the password dialog. Don't use commas in
+# values: this file is read as INI, where a comma splits a value into a list and
+# the dialog text ends up empty.
+Description=Administrator privileges are required to look up iSCSI storage servers and to connect or disconnect their disks.
+Policy=auth_admin
+PolicyInactive=auth_admin
+Persistence=session
