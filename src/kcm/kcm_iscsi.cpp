@@ -531,14 +531,15 @@ void KCMIscsi::openDisk(const QString &devicePath, const QString &program)
 void KCMIscsi::launchApp(const QString &folder)
 {
     const QString program = QStandardPaths::findExecutable(m_openWith);
-    if (program.isEmpty()) {
+    // A mount point is always a full path, so it starts with "/" and can never be read as an option.
+    if (program.isEmpty() || !folder.startsWith(u'/')) {
         return;
     }
-    // "--" so a folder name can never be read as an option.
     if (m_openWith == u"dolphin"_s) {
         QProcess::startDetached(program, {u"--new-window"_s, u"--"_s, folder});
     } else {
-        QProcess::startDetached(program, {u"--"_s, folder});
+        // Filelight scans the first argument it is given, whatever it is, so no "--" here.
+        QProcess::startDetached(program, {folder});
     }
 }
 

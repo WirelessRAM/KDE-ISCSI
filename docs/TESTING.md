@@ -30,7 +30,7 @@ distrobox enter kiscsi-dev -- packaging/fedora/build-rpm.sh
 Then install it on this computer (you will be asked for your password):
 
 ```bash
-sudo dnf install ./build-rpm/RPMS/x86_64/kiscsi-0.1.0-0.6.prototype.fc45.x86_64.rpm
+sudo dnf install ./build-rpm/RPMS/x86_64/kiscsi-0.1.0-0.7.prototype.fc45.x86_64.rpm
 ```
 
 It installs the page, the helper (`/usr/libexec/kf6/kauth/kiscsi_helper`) and its polkit and
