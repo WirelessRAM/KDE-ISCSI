@@ -7,6 +7,16 @@
 An iSCSI initiator module for KDE Plasma System Settings. The goal is to make connecting
 to iSCSI storage on Plasma as easy as the Windows iSCSI Initiator.
 
+![The iSCSI page in System Settings: a connected target with its disk and the Open menu (Dolphin, Filelight, Partition Manager), a remembered storage server, and this computer's initiator name with a Copy button](docs/images/page.png)
+
+*The iSCSI page in System Settings → Disks & Cameras. The server address, target name and
+initiator name are blurred.*
+
+![Searching System Settings for "iSCSI" finds the page](docs/images/search.png)
+
+*It shows up when you search System Settings for "iSCSI". It only appears if the iSCSI tools
+(`iscsiadm`) are installed.*
+
 **Status:** Phase 4 started: there is now a Fedora test package, so the root helper can be installed.
 The page works end to end in **demo mode**, and its requester uses it day to day with one real
 TrueNAS iSCSI target. The full real-server test list in [docs/TESTING.md](docs/TESTING.md) has not
